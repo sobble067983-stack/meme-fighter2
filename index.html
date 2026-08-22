@@ -2,8 +2,9 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台灣迷因大亂鬥 V40 (匯入系統修復版)</title>
+    <!-- 增加 user-scalable=no 防止手機雙擊時畫面被意外放大 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>台灣迷因大亂鬥 V41 (手機電腦雙棲適配版)</title>
     <style>
         body { 
             margin: 0; padding: 20px; background-color: #1a1a2e; color: #fff; 
@@ -62,9 +63,12 @@
         
         .info { font-size: 13px; color: #aaa; line-height: 1.6; background: #16213e; padding: 15px; border-radius: 10px;}
         
+        /* 畫布自動縮放設定 */
         canvas { 
             background: #0f3460; border: 4px solid #e94560; border-radius: 10px; 
             box-shadow: 0 0 20px rgba(233, 69, 96, 0.5); flex-shrink: 0;
+            max-width: 100%; 
+            height: auto;
         }
 
         .modal {
@@ -73,12 +77,44 @@
         }
         .modal-content {
             background: #16213e; padding: 25px; border-radius: 10px; border: 2px solid #f39c12; width: 600px;
+            max-width: 95%; /* 適應手機螢幕寬度 */
+            box-sizing: border-box;
         }
         .job-grid {
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; max-height: 400px; overflow-y: auto;
         }
         .job-grid label {
             background: #0f3460; padding: 10px; border-radius: 5px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 15px;
+        }
+
+        /* 📱 手機與平板適應性排版 (Responsive Design) */
+        @media (max-width: 1200px) {
+            body {
+                flex-direction: column;
+                align-items: center;
+                padding: 10px;
+                gap: 15px;
+            }
+            .left-panel {
+                width: 100%;
+                max-width: 600px;
+            }
+            canvas {
+                width: 100%;
+                max-width: 1000px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .job-grid {
+                grid-template-columns: repeat(2, 1fr); /* 手機畫面較小，改為兩欄 */
+            }
+            .controls > div {
+                flex-direction: column; /* 控制區塊按鈕在手機上改為上下排列 */
+            }
+            .upload-box {
+                padding-right: 50px; /* 避免按鈕擋住字 */
+            }
         }
     </style>
 </head>
@@ -128,7 +164,6 @@
                     <button class="tour-btn" style="background: #27ae60; font-size: 14px; padding: 8px; flex: 1;" onclick="exportAssets()">📦 匯出素材</button>
                     <label class="tour-btn" style="background: #8e44ad; font-size: 14px; padding: 8px; cursor: pointer; text-align: center; margin: 0; flex: 1;">
                         📥 手動匯入
-                        <!-- 修正：加上 onclick="this.value=null" 防止重複選取同一檔案時不觸發 -->
                         <input type="file" accept=".json" style="display: none;" onclick="this.value=null" onchange="importAssets(event)">
                     </label>
                 </div>
@@ -225,9 +260,9 @@
         </div>
         
         <div class="info">
-            <b>【V40 匯入系統修復版】</b><br>
-            - 🛠️ <b>修復「手動匯入」無效 Bug</b>：防止瀏覽器中斷讀取機制，且重複選擇同一檔案也能正常觸發匯入！<br>
-            - 🌐 <b>自動下載素材</b>：只要上傳到 GitHub，新玩家打開網頁就會自動下載 default_assets.json 並套用！
+            <b>【V41 手機/電腦雙棲適配版】</b><br>
+            - 📱 <b>手機完美支援</b>：無論用手機或平板打開，畫面跟選單都會自動縮放排版，不再擠在一起！<br>
+            - 🌐 <b>自動下載素材</b>：上傳到 GitHub 後，新玩家打開就會自動下載 default_assets.json 並套用！
         </div>
     </div>
 
@@ -1013,6 +1048,7 @@
                             activeCd = Math.max(0.15, skill.cooldown - reduction);
                         }
 
+                        // Jumpscare 或一般技能判定
                         if (skill.type === 'teleport' || skill.type === 'dive') {
                             if (skill.timer <= 0) {
                                 this.useSkill(skill, target);
@@ -1094,6 +1130,7 @@
             }
 
             if (skill.type === 'teleport') {
+                // Rickroll 專屬限制：只播放一次聲音
                 if (this.job === 'Rickroll') {
                     if (!this.hasPlayedRickroll) {
                         playAudio(skill.soundType);
@@ -1103,13 +1140,13 @@
                     playAudio(skill.soundType);
                 }
                 
-                createParticles(this.x, this.y, '#fff', 20); 
+                createParticles(this.x, this.y, '#fff', 20); // 消失特效
                 
                 let offset = this.radius + target.radius + 15;
                 this.x = target.x + (Math.random() > 0.5 ? offset : -offset);
                 this.y = target.y + (Math.random() > 0.5 ? offset : -offset);
                 
-                createParticles(this.x, this.y, this.color, 30); 
+                createParticles(this.x, this.y, this.color, 30); // 出現特效
                 
                 target.takeDamage(skill.damage);
                 if (skill.effect === 'stun') {
@@ -1129,8 +1166,9 @@
             
             let playGlobalSound = true;
 
+            // 三色豆專屬判定邏輯
             if (activeSkill.isDynamicVeggies) {
-                playGlobalSound = false; 
+                playGlobalSound = false; // 取消一般音效
                 let rand = Math.random();
                 if (rand < 0.25) {
                     currentName = '終極三色豆!!!';
@@ -1176,6 +1214,7 @@
                 else playAudio('throw_sound');
             }
 
+            // 館長體力減傷機制
             if (activeSkill.isBoxerPunch) {
                 currentDamage = Math.max(10, Math.floor(currentDamage * this.stamina));
                 this.stamina = Math.max(0.2, this.stamina - 0.12);
@@ -1251,14 +1290,14 @@
         }
 
         takeDamage(amt) { 
-            if (this.isFakeDead || this.hp <= 0) return; 
+            if (this.isFakeDead || this.hp <= 0) return; // 假死或死亡期間免疫傷害
             this.hp -= amt; 
             let fontSize = this.isMinion ? 18 : 28;
             floatingTexts.push(new FloatingText(this.x, this.y - this.radius, `-${amt}`, '#e74c3c', fontSize)); 
             
             // 館長假死判定 (改為 5 秒)
             if (this.hp <= 0 && this.job === '館長' && !this.hasRevived) {
-                this.hp = 0.1; 
+                this.hp = 0.1; // 保留一絲血不讓他真死
                 this.isFakeDead = true;
                 this.hasRevived = true;
                 this.fakeDeathTimer = 5.0; // 假死 5 秒
@@ -1268,7 +1307,7 @@
         }
 
         draw(ctx) {
-            if (this.hp <= 0 && !this.isFakeDead) return;
+            if (this.hp <= 0 && !this.isFakeDead) return; // 已經真死的不用畫
 
             let drawY = this.y;
             ctx.save();
@@ -1290,7 +1329,7 @@
             
             ctx.translate(this.x, drawY);
 
-            // 假死躺平效果
+            // 假死躺平效果 (旋轉 90 度)
             if (this.isFakeDead) {
                 ctx.rotate(Math.PI / 2);
             } 
